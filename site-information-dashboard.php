@@ -160,6 +160,8 @@ class SiteInformationDashboard {
                     <?php wp_nonce_field('site_info_settings_nonce', 'site_info_nonce'); ?>
                     <input type="hidden" name="action" value="save_site_info_settings">
                     
+                    <h2>Remote Site Comparison</h2>
+                    <p class="description">Configure another WordPress site for side-by-side comparison in the dashboard.</p>
                     <table class="form-table">
                         <tr>
                             <th scope="row">
@@ -190,14 +192,54 @@ class SiteInformationDashboard {
                         </tr>
                     </table>
                     
+                    <h2>Third-Party API Access</h2>
+                    <p class="description">Allow external systems (monitoring tools, dashboards, custom applications) to access your site information via REST API.</p>
+                    <table class="form-table">
+                        <tr>
+                            <th scope="row">
+                                <label for="api_enabled">Enable Site Info API</label>
+                            </th>
+                            <td>
+                                <label for="api_enabled">
+                                    <input type="checkbox" id="api_enabled" name="api_enabled" value="1" <?php checked(get_option('site_info_api_enabled', 0), 1); ?>>
+                                    Allow third-party systems to access this site's information via REST API
+                                </label>
+                                <p class="description">
+                                    <strong>Public Endpoint:</strong> <code><?php echo esc_html(get_rest_url(null, 'site-info/v1/data')); ?></code><br>
+                                    <strong>Authentication:</strong> HTTP Basic Auth with admin credentials<br>
+                                    <strong>Compatible with:</strong> Any system that can make HTTP requests (monitoring tools, dashboards, mobile apps, etc.)<br>
+                                    <strong>Data Format:</strong> JSON response with complete site information
+                                </p>
+                                <?php if (get_option('site_info_api_enabled', 0)): ?>
+                                    <div style="margin-top: 10px; padding: 10px; background: #e7f3ff; border-left: 4px solid #0073aa;">
+                                        <strong>✅ API is currently ENABLED</strong><br>
+                                        External systems can access your site information at:<br>
+                                        <strong>Endpoint:</strong> <?php echo esc_html(get_rest_url(null, 'site-info/v1/data')); ?><br>
+                                        <strong>Method:</strong> GET<br>
+                                        <strong>Auth:</strong> Basic Authentication with admin credentials
+                                    </div>
+                                <?php else: ?>
+                                    <div style="margin-top: 10px; padding: 10px; background: #fff2e6; border-left: 4px solid #ff8c00;">
+                                        <strong>⚠️ API is currently DISABLED</strong><br>
+                                        Third-party systems cannot access your site information.
+                                    </div>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    </table>
+                    
                     <p class="submit">
                         <input type="submit" name="submit" id="submit" class="button-primary" value="Save Settings">
                         <input type="submit" name="test_connection" id="test_connection" class="button-secondary" value="Test Connection" formaction="<?php echo admin_url('admin-post.php'); ?>" onclick="this.form.action.value='test_remote_connection';">
                         <input type="button" id="quick_test" class="button-secondary" value="Quick Site Check" onclick="testSiteBasics()">
+                        <?php if (get_option('site_info_api_enabled', 0)): ?>
+                            <input type="button" id="test_local_api" class="button-secondary" value="Test Local API" onclick="testLocalAPI()">
+                        <?php endif; ?>
                     </p>
                 </form>
                 
                 <div id="quick-test-results" style="display:none; margin-top: 15px; padding: 10px; background: #fff; border: 1px solid #ccd0d4;"></div>
+                <div id="local-api-results" style="display:none; margin-top: 15px; padding: 10px; background: #fff; border: 1px solid #ccd0d4;"></div>
                 
                 <script>
                 function testSiteBasics() {
@@ -235,6 +277,53 @@ class SiteInformationDashboard {
                             }
                         });
                 }
+                
+                function testLocalAPI() {
+                    const resultsDiv = document.getElementById('local-api-results');
+                    const apiUrl = '<?php echo esc_js(get_rest_url(null, 'site-info/v1/data')); ?>';
+                    
+                    resultsDiv.style.display = 'block';
+                    resultsDiv.innerHTML = '<p><strong>Local API Test</strong></p><p>Testing: ' + apiUrl + '</p><p>⏳ Please wait...</p>';
+                    
+                    // Get current user info for basic auth
+                    const currentUser = '<?php echo esc_js(wp_get_current_user()->user_login); ?>';
+                    
+                    resultsDiv.innerHTML += '<p><strong>Note:</strong> This test uses your current WordPress login session.</p>';
+                    
+                    // Test with nonce (WordPress way)
+                    fetch(apiUrl, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        headers: {
+                            'X-WP-Nonce': '<?php echo wp_create_nonce('wp_rest'); ?>',
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => {
+                        resultsDiv.innerHTML += '<p>📊 Response Status: ' + response.status + '</p>';
+                        
+                        if (response.ok) {
+                            return response.json();
+                        } else {
+                            throw new Error('HTTP ' + response.status + ': ' + response.statusText);
+                        }
+                    })
+                    .then(data => {
+                        resultsDiv.innerHTML += '<p>✅ <strong>Local API is working!</strong></p>';
+                        resultsDiv.innerHTML += '<p>📊 <strong>Sample data received:</strong></p>';
+                        resultsDiv.innerHTML += '<pre style="background: #f1f1f1; padding: 10px; font-size: 11px; max-height: 200px; overflow-y: auto;">' + 
+                                              JSON.stringify(data, null, 2) + '</pre>';
+                        resultsDiv.innerHTML += '<p><strong>✅ Third-party systems can successfully connect to your API!</strong></p>';
+                        resultsDiv.innerHTML += '<p>💡 <em>External monitoring tools, dashboards, and custom applications can now access this data.</em></p>';
+                    })
+                    .catch(error => {
+                        resultsDiv.innerHTML += '<p>❌ API test failed: ' + error.message + '</p>';
+                        if (error.message.includes('403')) {
+                            resultsDiv.innerHTML += '<p><strong>💡 Possible causes:</strong></p>';
+                            resultsDiv.innerHTML += '<ul><li>API might be disabled in settings</li><li>User permissions issue</li><li>Security plugin blocking requests</li></ul>';
+                        }
+                    });
+                }
                 </script>
                 
                 <div class="settings-info">
@@ -270,6 +359,70 @@ class SiteInformationDashboard {
                             <li>Try accessing the remote site's <code>/wp-json/</code> endpoint directly in your browser</li>
                             <li>Check if you can log into the remote site's admin panel with the same credentials</li>
                             <li>Temporarily disable security plugins on the remote site for testing</li>
+                        </ul>
+                        
+                        <h4>🔌 Third-Party System Integration</h4>
+                        <ul>
+                            <li><strong>Enable API:</strong> Check "Enable Site Info API" above to allow external system access</li>
+                            <li><strong>Endpoint:</strong> <code><?php echo esc_html(get_rest_url(null, 'site-info/v1/data')); ?></code></li>
+                            <li><strong>HTTP Method:</strong> GET</li>
+                            <li><strong>Authentication:</strong> HTTP Basic Authentication with admin credentials</li>
+                            <li><strong>Response Format:</strong> JSON object with complete site information</li>
+                            <li><strong>Compatible Systems:</strong> Monitoring tools, dashboards, mobile apps, custom scripts, etc.</li>
+                            <li><strong>Rate Limiting:</strong> Standard WordPress REST API limits apply</li>
+                        </ul>
+                        
+                        <h4>📊 API Response Data</h4>
+                        <ul>
+                            <li><strong>domain_name:</strong> Site URL</li>
+                            <li><strong>ip_address:</strong> Server IP address</li>
+                            <li><strong>wp_version:</strong> WordPress version</li>
+                            <li><strong>php_version:</strong> PHP version</li>
+                            <li><strong>plugins:</strong> File count, folder count, total size</li>
+                            <li><strong>themes:</strong> File count, folder count, total size</li>
+                            <li><strong>uploads:</strong> File count, folder count, total size</li>
+                            <li><strong>database_size:</strong> Total database size in MB</li>
+                        </ul>
+                        
+                        <h4>💻 Integration Examples</h4>
+                        <div style="background: #2d3748; color: #e2e8f0; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 12px; overflow-x: auto;">
+<strong># Bash/cURL Example</strong><br>
+curl -X GET "<?php echo esc_html(get_rest_url(null, 'site-info/v1/data')); ?>" \<br>
+&nbsp;&nbsp;&nbsp;&nbsp; -H "Authorization: Basic $(echo -n 'admin:password' | base64)" \<br>
+&nbsp;&nbsp;&nbsp;&nbsp; -H "Content-Type: application/json"<br><br>
+
+<strong># Python Example</strong><br>
+import requests<br>
+from requests.auth import HTTPBasicAuth<br><br>
+
+url = "<?php echo esc_js(get_rest_url(null, 'site-info/v1/data')); ?>"<br>
+response = requests.get(url, auth=HTTPBasicAuth('admin', 'password'))<br>
+data = response.json()<br>
+print(f"Site: {data['domain_name']}, WP: {data['wp_version']}")<br><br>
+
+<strong># Node.js Example</strong><br>
+const axios = require('axios');<br><br>
+
+const auth = Buffer.from('admin:password').toString('base64');<br>
+const response = await axios.get('<?php echo esc_js(get_rest_url(null, 'site-info/v1/data')); ?>', {<br>
+&nbsp;&nbsp;&nbsp;&nbsp; headers: { 'Authorization': `Basic ${auth}` }<br>
+});<br>
+console.log(response.data);<br><br>
+
+<strong># PowerShell Example</strong><br>
+$credentials = [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("admin:password"))<br>
+$headers = @{ "Authorization" = "Basic $credentials" }<br>
+$response = Invoke-RestMethod -Uri "<?php echo esc_js(get_rest_url(null, 'site-info/v1/data')); ?>" -Headers $headers<br>
+$response | ConvertTo-Json
+                        </div>
+                        
+                        <h4>🛡️ Security Considerations</h4>
+                        <ul>
+                            <li><strong>HTTPS Recommended:</strong> Always use HTTPS for API calls to protect credentials</li>
+                            <li><strong>Application Passwords:</strong> Use WordPress Application Passwords instead of main password</li>
+                            <li><strong>IP Restrictions:</strong> Consider restricting API access by IP if possible</li>
+                            <li><strong>Rate Limiting:</strong> Monitor API usage to prevent abuse</li>
+                            <li><strong>Audit Trail:</strong> API calls appear in WordPress logs</li>
                         </ul>
                     </div>
                 </div>
@@ -624,14 +777,23 @@ class SiteInformationDashboard {
         $remote_url = sanitize_url($_POST['remote_url']);
         $remote_username = sanitize_text_field($_POST['remote_username']);
         $remote_password = sanitize_text_field($_POST['remote_password']);
+        $api_enabled = isset($_POST['api_enabled']) ? 1 : 0;
         
         update_option('site_info_remote_url', $remote_url);
         update_option('site_info_remote_username', $remote_username);
         update_option('site_info_remote_password', base64_encode($remote_password)); // Basic encoding for storage
+        update_option('site_info_api_enabled', $api_enabled);
+        
+        $success_message = 'Settings saved successfully!';
+        if ($api_enabled) {
+            $success_message .= ' API is now ENABLED - third-party systems can access your site information.';
+        } else {
+            $success_message .= ' API is DISABLED - external systems cannot access your site data.';
+        }
         
         set_transient('site_info_connection_message', array(
             'type' => 'success',
-            'message' => 'Settings saved successfully!'
+            'message' => $success_message
         ), 30);
         
         wp_redirect(admin_url('admin.php?page=site-info-settings'));
@@ -1170,6 +1332,12 @@ class SiteInformationDashboard {
      * REST API permission check
      */
     public function rest_permission_check() {
+        // First check if API is enabled
+        if (!get_option('site_info_api_enabled', 0)) {
+            return new WP_Error('api_disabled', 'Site Information API is disabled. Enable it in the plugin settings to allow third-party access.', array('status' => 403));
+        }
+        
+        // Then check user permissions
         return current_user_can('manage_options');
     }
     
