@@ -1,0 +1,368 @@
+/* Site Information Dashboard - Admin Styles */
+
+/* Main container */
+.site-info-container {
+    margin-top: 20px;
+}
+
+/* Site information table */
+.site-info-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+.site-info-table th,
+.site-info-table td {
+    padding: 12px 15px;
+    text-align: left;
+    border-bottom: 1px solid #ddd;
+}
+
+.site-info-table th {
+    background-color: #f8f9fa;
+    font-weight: 600;
+    color: #23282d;
+}
+
+.site-info-table tr:hover {
+    background-color: #f8f9fa;
+}
+
+.info-value {
+    font-family: monospace;
+    color: #0073aa;
+}
+
+.comparison-cell {
+    font-weight: bold;
+    text-align: center;
+}
+
+/* Download buttons */
+.download-list-btn {
+    background: #6bb6ff;
+    color: white;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 10px;
+    flex: 1;
+    min-width: 0;
+    transition: background-color 0.2s ease;
+}
+
+.download-list-btn:hover {
+    background: #4a9eff;
+    color: white;
+}
+
+.download-list-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+    color: #666;
+}
+
+.inline-download {
+    margin-left: 0px;
+    margin-top: 5px;
+    padding: 4px 12px;
+    font-size: 11px;
+    background: #28a745 !important;
+    border-radius: 3px;
+    vertical-align: middle;
+    display: inline-block;
+    color: white !important;
+    border: 1px solid #28a745 !important;
+    text-decoration: none;
+}
+
+.inline-download:hover {
+    background: #218838 !important;
+    border-color: #218838 !important;
+    color: white !important;
+}
+
+.inline-download:disabled {
+    background: #ccc !important;
+    border-color: #ccc !important;
+    cursor: not-allowed;
+}
+
+/* Show difference button */
+.show-diff-btn {
+    background: #0073aa;
+    color: white;
+    border: none;
+    padding: 6px 12px;
+    border-radius: 3px;
+    cursor: pointer;
+    font-size: 12px;
+    margin-bottom: 5px;
+    width: 100%;
+    transition: background-color 0.2s ease;
+}
+
+.show-diff-btn:hover {
+    background: #005a87;
+    color: white;
+}
+
+.show-diff-btn:disabled {
+    background: #ccc;
+    cursor: not-allowed;
+}
+
+/* Modal styles */
+.site-info-modal {
+    position: fixed;
+    z-index: 100000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: #fefefe;
+    margin: 2% auto;
+    padding: 0;
+    border: 1px solid #888;
+    width: 90%;
+    max-width: 1200px;
+    border-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    max-height: 90vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.modal-header {
+    padding: 20px;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h2 {
+    margin: 0;
+    color: #23282d;
+}
+
+.close {
+    color: #aaa;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+    line-height: 1;
+    transition: color 0.2s ease;
+}
+
+.close:hover,
+.close:focus {
+    color: #000;
+    text-decoration: none;
+}
+
+.modal-body {
+    padding: 20px;
+    overflow-y: auto;
+    flex: 1;
+}
+
+/* File difference sections */
+.diff-section {
+    margin-bottom: 30px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.diff-section h3 {
+    margin: 0;
+    padding: 15px 20px;
+    background-color: #f8f9fa;
+    border-bottom: 1px solid #ddd;
+    color: #23282d;
+}
+
+.file-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.file-item {
+    padding: 8px 20px;
+    border-bottom: 1px solid #eee;
+    font-family: monospace;
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.file-item:last-child {
+    border-bottom: none;
+}
+
+.file-item:nth-child(even) {
+    background-color: #f9f9f9;
+}
+
+.file-path {
+    color: #0073aa;
+    flex: 1;
+    margin-right: 10px;
+}
+
+.file-size {
+    color: #666;
+    font-weight: bold;
+}
+
+.size-diff {
+    color: #d63638;
+    font-weight: bold;
+}
+
+/* Loading spinner */
+.spinner {
+    border: 4px solid #f3f3f3;
+    border-top: 4px solid #0073aa;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 2s linear infinite;
+    margin: 0 auto;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Summary items */
+.summary-item {
+    padding: 10px;
+    margin: 5px 0;
+    background: #f8f9fa;
+    border-radius: 3px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.summary-label {
+    font-weight: bold;
+}
+
+.summary-value {
+    color: #0073aa;
+}
+
+/* Settings page styles */
+.settings-container {
+    max-width: 700px;
+}
+
+.settings-info {
+    margin-top: 30px;
+    padding: 15px;
+    background: #f8f9fa;
+    border-left: 4px solid #0073aa;
+}
+
+.settings-info h3 {
+    margin-top: 0;
+}
+
+.settings-info ul {
+    margin-bottom: 0;
+}
+
+.troubleshooting-section h4 {
+    color: #23282d;
+    margin-top: 20px;
+    margin-bottom: 10px;
+}
+
+.troubleshooting-section ul {
+    margin-bottom: 15px;
+}
+
+.troubleshooting-section li {
+    margin-bottom: 8px;
+    line-height: 1.4;
+}
+
+.troubleshooting-section code {
+    background: #e1e1e1;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+}
+
+/* Loading states */
+.loading {
+    text-align: center;
+    padding: 20px;
+    font-style: italic;
+    color: #666;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .modal-content {
+        width: 95%;
+        margin: 5% auto;
+    }
+    
+    .site-info-table {
+        font-size: 14px;
+    }
+    
+    .site-info-table th,
+    .site-info-table td {
+        padding: 8px 10px;
+    }
+    
+    .inline-download {
+        font-size: 10px;
+        padding: 3px 8px;
+    }
+}
+
+/* Button states and transitions */
+button {
+    transition: all 0.2s ease;
+}
+
+button:focus {
+    outline: 2px solid #0073aa;
+    outline-offset: 2px;
+}
+
+/* Form styling */
+.form-table input[type="url"],
+.form-table input[type="text"],
+.form-table input[type="password"] {
+    width: 100%;
+    max-width: 400px;
+}
+
+/* Notice styling */
+.notice {
+    margin: 15px 0;
+}
+
+.notice pre {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+}
